@@ -1,65 +1,207 @@
-import Image from "next/image";
+"use client"
+import { useState } from "react"
 
-export default function Home() {
+/* ================= TYPES ================= */
+type Product = {
+  id: number
+  name: string
+  price: number
+  rating: number
+}
+
+/* ================= MAIN PAGE ================= */
+export default function Page() {
+  const [view, setView] = useState<
+    "home" | "products" | "contact" | "admin"
+  >("home")
+
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+
+  const [products, setProducts] = useState<Product[]>([
+    { id: 1, name: "Wireless Headphones", price: 120, rating: 4.8 },
+    { id: 2, name: "Smart Watch", price: 90, rating: 4.6 },
+    { id: 3, name: "Gaming Mouse", price: 45, rating: 4.7 },
+  ])
+
+  /* ================= ADMIN LOGIN ================= */
+  function adminLogin() {
+    if (email === "admin@hashimstore.com" && password === "123456") {
+      setIsAdmin(true)
+    } else {
+      alert("Invalid admin credentials")
+    }
+  }
+
+  /* ================= PRODUCT ACTIONS ================= */
+  function addProduct() {
+    setProducts([
+      ...products,
+      {
+        id: Date.now(),
+        name: "New Product",
+        price: 99,
+        rating: 4.5,
+      },
+    ])
+  }
+
+  function deleteProduct(id: number) {
+    setProducts(products.filter(p => p.id !== id))
+  }
+
+  /* ================= UI ================= */
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <main className="min-h-screen bg-zinc-950 text-white">
+      {/* NAVBAR */}
+      <nav className="flex justify-between items-center px-10 py-6 border-b border-zinc-800">
+        <h1 className="text-2xl font-bold">Hashim Khokhar Store</h1>
+        <div className="space-x-6">
+          <button onClick={() => setView("home")}>Home</button>
+          <button onClick={() => setView("products")}>Products</button>
+          <button onClick={() => setView("contact")}>Contact</button>
+          <button onClick={() => setView("admin")} className="text-blue-500">
+            Admin
+          </button>
+        </div>
+      </nav>
+
+      {/* ================= HOME ================= */}
+      {view === "home" && (
+        <section className="py-32 text-center">
+          <h2 className="text-5xl font-bold">
+            Premium <span className="text-blue-500">E-Commerce</span>
+          </h2>
+          <p className="mt-4 text-zinc-400">
+            Professional branded store demo
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+
+          <div className="grid grid-cols-3 gap-6 max-w-5xl mx-auto mt-16">
+            <Stat title="Orders" value="1,245" />
+            <Stat title="Rating" value="⭐ 4.8" />
+            <Stat title="Customers" value="890" />
+          </div>
+        </section>
+      )}
+
+      {/* ================= PRODUCTS ================= */}
+      {view === "products" && (
+        <section className="p-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {products.map(p => (
+            <div
+              key={p.id}
+              className="bg-zinc-900 p-6 rounded-2xl hover:scale-105 transition"
+            >
+              <h3 className="text-xl font-semibold">{p.name}</h3>
+              <p className="text-zinc-400 mt-2">${p.price}</p>
+              <p className="mt-1">⭐ {p.rating}</p>
+              <button className="mt-4 w-full bg-blue-600 py-2 rounded-xl">
+                Add to Cart
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {/* ================= CONTACT ================= */}
+      {view === "contact" && (
+        <section className="max-w-3xl mx-auto py-24 px-6">
+          <h2 className="text-4xl font-bold">Contact Us</h2>
+          <input
+            className="w-full p-3 bg-zinc-900 mt-6 rounded-xl"
+            placeholder="Your Email"
+          />
+          <textarea
+            className="w-full p-3 bg-zinc-900 mt-4 rounded-xl"
+            placeholder="Your Message"
+          />
+          <button className="mt-4 bg-blue-600 px-6 py-3 rounded-xl">
+            Send Message
+          </button>
+        </section>
+      )}
+
+      {/* ================= ADMIN LOGIN ================= */}
+      {view === "admin" && !isAdmin && (
+        <section className="flex justify-center items-center py-32">
+          <div className="bg-zinc-900 p-8 rounded-2xl w-96">
+            <h2 className="text-2xl font-bold mb-6">Admin Login</h2>
+            <input
+              className="w-full p-3 mb-3 bg-zinc-800 rounded-xl"
+              placeholder="Email"
+              onChange={e => setEmail(e.target.value)}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <input
+              type="password"
+              className="w-full p-3 mb-4 bg-zinc-800 rounded-xl"
+              placeholder="Password"
+              onChange={e => setPassword(e.target.value)}
+            />
+            <button
+              onClick={adminLogin}
+              className="w-full bg-blue-600 py-3 rounded-xl"
+            >
+              Login
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* ================= ADMIN DASHBOARD ================= */}
+      {view === "admin" && isAdmin && (
+        <section className="p-10">
+          <h2 className="text-3xl font-bold">Admin Dashboard</h2>
+
+          <div className="grid grid-cols-3 gap-6 mt-6">
+            <Stat title="Orders" value="245" />
+            <Stat title="Revenue" value="$12,400" />
+            <Stat title="Products" value={products.length.toString()} />
+          </div>
+
+          <div className="mt-10 flex justify-between items-center">
+            <h3 className="text-2xl font-semibold">Manage Products</h3>
+            <button
+              onClick={addProduct}
+              className="bg-green-600 px-4 py-2 rounded-xl"
+            >
+              + Add Product
+            </button>
+          </div>
+
+          <div className="mt-6 space-y-3">
+            {products.map(p => (
+              <div
+                key={p.id}
+                className="flex justify-between items-center bg-zinc-900 p-4 rounded-xl"
+              >
+                <span>{p.name}</span>
+                <button
+                  onClick={() => deleteProduct(p.id)}
+                  className="text-red-500"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* FOOTER */}
+      <footer className="text-center py-6 border-t border-zinc-800 text-zinc-400">
+        © {new Date().getFullYear()} Hashim Khokhar Store
+      </footer>
+    </main>
+  )
+}
+
+/* ================= STAT CARD ================= */
+function Stat({ title, value }: { title: string; value: string }) {
+  return (
+    <div className="bg-zinc-900 p-6 rounded-2xl text-center">
+      <p className="text-zinc-400">{title}</p>
+      <h3 className="text-2xl font-bold mt-2">{value}</h3>
     </div>
-  );
+  )
 }
